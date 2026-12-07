@@ -9,7 +9,7 @@
 - 新增 `.github/workflows/release.yml`：在 `macos-15`、`macos-15-intel`、`windows-2022`、`ubuntu-24.04` 上编译 release 包，上传 artifact；打 `v*` 标签时发布到 GitHub Release。
 - 新增 `scripts/package.sh`，把可执行文件、README、LICENSE 和 `使用指南.md` 打进 `tar.gz` / `zip`。
 - Linux 包改在 Ubuntu 24.04 构建，避免 ONNX Runtime 预编译库依赖更新的 glibc / libstdc++ 符号。
-- Intel Mac 包改为先从源码编译 ONNX Runtime，再设置 `ORT_LIB_PATH` 链接，因为当前 `ort-sys` 不再提供 `x86_64-apple-darwin` 预编译库。
+- Intel Mac 包改为运行时加载随包分发的 ONNX Runtime 1.23.2 动态库，因为当前绑定不再提供该平台的 1.31 预编译库，且 GitHub 上的 ONNX Runtime 源码仓库当前无法拉取。
 - 模型与缩略图缓存改为跨平台主目录，Windows 在没有 `HOME` 时回退到 `USERPROFILE`。
 - 界面中文字体和「打开文件」补上 Windows / Linux 路径与系统命令。
 

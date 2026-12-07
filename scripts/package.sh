@@ -30,7 +30,14 @@ if [[ "$TARGET" == *windows* ]]; then
   BIN_NAME="image-search.exe"
 fi
 
-BIN_PATH="target/${TARGET}/release/${BIN_NAME}"
+TARGET_ROOT="${CARGO_TARGET_DIR:-target}"
+BIN_PATH="${TARGET_ROOT}/${TARGET}/release/${BIN_NAME}"
+if [[ ! -f "$BIN_PATH" ]]; then
+  BIN_PATH="${TARGET_ROOT}/release/${BIN_NAME}"
+fi
+if [[ ! -f "$BIN_PATH" ]]; then
+  BIN_PATH="target/${TARGET}/release/${BIN_NAME}"
+fi
 if [[ ! -f "$BIN_PATH" ]]; then
   BIN_PATH="target/release/${BIN_NAME}"
 fi
@@ -45,6 +52,9 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 
 cp "$BIN_PATH" "$STAGE/${BIN_NAME}"
+if [[ -f .ort-src/lib/libonnxruntime.dylib ]]; then
+  cp .ort-src/lib/libonnxruntime.dylib "$STAGE/libonnxruntime.dylib"
+fi
 cp README.md LICENSE "$STAGE/"
 if [[ -f 使用指南.md ]]; then
   cp 使用指南.md "$STAGE/"

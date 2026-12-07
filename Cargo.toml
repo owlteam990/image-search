@@ -14,12 +14,19 @@ egui = "0.38"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "bmp", "gif", "tiff", "webp"] }
 kamadak-exif = "0.6"
 ndarray = "0.17"
-ort = { version = "=2.0.0-rc.15", default-features = true }
 rayon = "1.10"
 rfd = "0.15"
 rusqlite = { version = "0.32", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+# Apple Silicon / Windows / Linux 使用静态链接的 ONNX Runtime 预编译库。
+[target.'cfg(not(all(target_os = "macos", target_arch = "x86_64")))'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = true }
+
+# Intel Mac 没有匹配的 1.31 预编译库，改为运行时加载随包分发的 1.23.2 动态库。
+[target.'cfg(all(target_os = "macos", target_arch = "x86_64"))'.dependencies]
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "ndarray", "tracing", "load-dynamic", "api-23"] }
 
 [[bin]]
 name = "image-search"

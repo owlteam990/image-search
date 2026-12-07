@@ -85,25 +85,11 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
 
-      - name: Cache Intel macOS ONNX Runtime
+      - name: Fetch Intel macOS ONNX Runtime dylib
         if: matrix.ort_from_source
-        uses: actions/cache@v4
-        with:
-          path: .ort-src
-          key: macos-x86_64-ort-1.31.0-${{ hashFiles('scripts/build-ort-macos-intel.sh') }}
-
-      - name: Build ONNX Runtime for Intel macOS
-        if: matrix.ort_from_source
-        run: bash scripts/build-ort-macos-intel.sh
+        run: bash scripts/fetch-ort-macos-intel.sh
 
       - name: Build release binary
-        if: ${{ !matrix.ort_from_source }}
-        run: cargo build --release --locked --target ${{ matrix.target }}
-
-      - name: Build Intel macOS release binary
-        if: matrix.ort_from_source
-        env:
-          ORT_LIB_PATH: ${{ github.workspace }}/.ort-src/lib
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Smoke test CLI

@@ -130,7 +130,7 @@ https://huggingface.co/Qdrant/clip-ViT-B-32-vision/resolve/main/model.onnx
 GitHub Actions 会为 macOS、Windows、Linux 生成可执行包：
 
 - `macos-aarch64`：Apple Silicon
-- `macos-x86_64`：Intel Mac。当前 CLIP 绑定不再提供该平台的 ONNX Runtime 预编译库，流水线会在 Intel runner 上从源码编译后再打包
+- `macos-x86_64`：Intel Mac。包内同时带上 `libonnxruntime.dylib`，运行时请和 `image-search` 放在同一目录
 - `windows-x86_64`
 - `linux-x86_64`：在 Ubuntu 24.04 上构建，需要较新的 glibc / libstdc++
 
