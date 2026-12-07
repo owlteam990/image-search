@@ -1,4 +1,5 @@
 /target
+/dist
 .cursor
 image_index_rust.db
 image_index_rust.db-wal

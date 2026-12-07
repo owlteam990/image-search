@@ -125,6 +125,31 @@ Rust 版有 8 次没排到第 1，全部是 `cat03.jpg` 和它的 EXIF 转正副
 https://huggingface.co/Qdrant/clip-ViT-B-32-vision/resolve/main/model.onnx
 ```
 
+## 预编译包
+
+GitHub Actions 会为 macOS、Windows、Linux 生成可执行包：
+
+- `macos-aarch64`：Apple Silicon
+- `macos-x86_64`：Intel Mac
+- `windows-x86_64`
+- `linux-x86_64`
+
+推送到 `main` 或手动运行 `Release packages` 工作流后，可在 Actions 运行页下载对应 artifact。打 `v*` 标签时，同一批包会挂到 GitHub Release。
+
+解压后直接运行包内的 `image-search`。Windows 文件名是 `image-search.exe`。首次运行仍会下载 CLIP 模型到 `~/.cache/image_search_tool/`。
+
+Linux 图形界面需要系统自带 GTK3、X11 和中文字体，例如 Ubuntu：
+
+```bash
+sudo apt-get install -y libgtk-3-0 libxkbcommon0 libxcb1 fonts-noto-cjk
+```
+
+macOS 未签名包首次打开如果被系统拦截，可执行：
+
+```bash
+xattr -dr com.apple.quarantine image-search
+```
+
 ## 构建
 
 ```bash

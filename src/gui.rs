@@ -347,15 +347,29 @@ pub fn run() -> eframe::Result<()> {
 
 /// 加载系统中文字体，避免界面出现方框。
 fn setup_fonts(ctx: &egui::Context) {
-    let candidates = [
-        "/System/Library/Fonts/PingFang.ttc",
-        "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/System/Library/Fonts/STHeiti Light.ttc",
-        "/Library/Fonts/Arial Unicode.ttf",
+    let mut candidates = vec![
+        "/System/Library/Fonts/PingFang.ttc".to_string(),
+        "/System/Library/Fonts/Hiragino Sans GB.ttc".to_string(),
+        "/System/Library/Fonts/STHeiti Light.ttc".to_string(),
+        "/Library/Fonts/Arial Unicode.ttf".to_string(),
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc".to_string(),
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc".to_string(),
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc".to_string(),
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc".to_string(),
+        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf".to_string(),
     ];
+    if let Ok(windir) = std::env::var("WINDIR") {
+        let fonts_dir = std::path::PathBuf::from(windir).join("Fonts");
+        candidates.extend([
+            fonts_dir.join("msyh.ttc").to_string_lossy().into_owned(),
+            fonts_dir.join("msyh.ttf").to_string_lossy().into_owned(),
+            fonts_dir.join("simhei.ttf").to_string_lossy().into_owned(),
+            fonts_dir.join("simsun.ttc").to_string_lossy().into_owned(),
+        ]);
+    }
     let mut fonts = egui::FontDefinitions::default();
     for path in candidates {
-        if let Ok(bytes) = std::fs::read(path) {
+        if let Ok(bytes) = std::fs::read(&path) {
             fonts
                 .font_data
                 .insert("cjk".to_owned(), egui::FontData::from_owned(bytes).into());
@@ -396,6 +410,19 @@ fn score_color(score: f32) -> Color32 {
 
 /// 用系统默认程序打开文件。
 fn open_path(path: &str) -> std::io::Result<()> {
-    std::process::Command::new("open").arg(path).status()?;
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg(path).status()?;
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", path])
+            .status()?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        std::process::Command::new("xdg-open").arg(path).status()?;
+    }
     Ok(())
 }

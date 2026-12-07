@@ -1,6 +1,7 @@
 //! 结果缩略图缓存。搜索完成后直接读小图，避免再解码整张原图。
 
 use crate::image_io::{load_rgb, thumbnail};
+use crate::paths::cache_root;
 use anyhow::Result;
 use image::RgbImage;
 use std::collections::hash_map::DefaultHasher;
@@ -10,11 +11,7 @@ use std::path::{Path, PathBuf};
 
 /// 缩略图缓存目录。
 pub fn cache_dir() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-    PathBuf::from(home)
-        .join(".cache")
-        .join("image_search_tool")
-        .join("thumbs")
+    cache_root().join("thumbs")
 }
 
 /// 读取或生成指定尺寸的缩略图。

@@ -2,6 +2,28 @@
 
 ### 模块：image-search（以图搜图）
 
+**变动类型：** 新增
+
+**变动描述：**
+- 背景：需要用 GitHub 流水线产出 macOS、Windows、Linux 可执行包，方便不装 Rust 的机器直接运行。
+- 新增 `.github/workflows/release.yml`：在 `macos-15`、`macos-15-intel`、`windows-2022`、`ubuntu-22.04` 上编译 release 包，上传 artifact；打 `v*` 标签时发布到 GitHub Release。
+- 新增 `scripts/package.sh`，把可执行文件、README、LICENSE 和 `使用指南.md` 打进 `tar.gz` / `zip`。
+- 模型与缩略图缓存改为跨平台主目录，Windows 在没有 `HOME` 时回退到 `USERPROFILE`。
+- 界面中文字体和「打开文件」补上 Windows / Linux 路径与系统命令。
+
+**影响范围：**
+- 流水线：GitHub Actions `Release packages`
+- 产物：`image-search-3.0.0-macos-aarch64.tar.gz`、`image-search-3.0.0-macos-x86_64.tar.gz`、`image-search-3.0.0-windows-x86_64.zip`、`image-search-3.0.0-linux-x86_64.tar.gz`
+- 代码：`src/paths.rs`、`src/model.rs`、`src/thumbs.rs`、`src/gui.rs`
+- 文档：`README.md`
+
+**变动人：** Auto
+**审核人：**
+
+## 2026-12-07
+
+### 模块：image-search（以图搜图）
+
 **变动类型：** 优化
 
 **变动描述：**

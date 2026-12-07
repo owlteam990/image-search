@@ -1,6 +1,7 @@
 //! CLIP 模型缓存与下载。
 
 use crate::constants::{MIN_MODEL_BYTES, MODEL_URL};
+use crate::paths::cache_root;
 use anyhow::{anyhow, Context, Result};
 use std::fs;
 use std::io::{Read, Write};
@@ -9,11 +10,7 @@ use std::process::Command;
 
 /// 返回默认模型路径：~/.cache/image_search_tool/clip-vit-b32-vision.onnx
 pub fn default_model_path() -> PathBuf {
-    let home = std::env::var("HOME").unwrap_or_else(|_| ".".to_string());
-    PathBuf::from(home)
-        .join(".cache")
-        .join("image_search_tool")
-        .join("clip-vit-b32-vision.onnx")
+    cache_root().join("clip-vit-b32-vision.onnx")
 }
 
 /// 确保本地已有可用模型；缺失时下载。

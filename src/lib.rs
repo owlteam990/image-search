@@ -8,6 +8,8 @@ pub mod engine;
 pub mod hash;
 pub mod image_io;
 pub mod model;
+/// 跨平台用户目录与缓存路径。
+pub mod paths;
 pub mod score;
 pub mod thumbs;
 
