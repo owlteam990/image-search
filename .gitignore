@@ -1,0 +1,11 @@
+/target
+.cursor
+image_index_rust.db
+image_index_rust.db-wal
+image_index_rust.db-shm
+image_index_java.db
+*.db
+*.db-wal
+*.db-shm
+image-search-gui.jar
+.DS_Store
