@@ -22,7 +22,7 @@ jobs:
   build:
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -31,18 +31,22 @@ jobs:
             target: aarch64-apple-darwin
             platform: macos-aarch64
             archive: tar.gz
+            ort_from_source: false
           - os: macos-15-intel
             target: x86_64-apple-darwin
             platform: macos-x86_64
             archive: tar.gz
+            ort_from_source: true
           - os: windows-2022
             target: x86_64-pc-windows-msvc
             platform: windows-x86_64
             archive: zip
-          - os: ubuntu-22.04
+            ort_from_source: false
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             platform: linux-x86_64
             archive: tar.gz
+            ort_from_source: false
 
     steps:
       - name: Checkout
@@ -81,7 +85,25 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-cargo-
 
+      - name: Cache Intel macOS ONNX Runtime
+        if: matrix.ort_from_source
+        uses: actions/cache@v4
+        with:
+          path: .ort-src
+          key: macos-x86_64-ort-1.31.0-${{ hashFiles('scripts/build-ort-macos-intel.sh') }}
+
+      - name: Build ONNX Runtime for Intel macOS
+        if: matrix.ort_from_source
+        run: bash scripts/build-ort-macos-intel.sh
+
       - name: Build release binary
+        if: ${{ !matrix.ort_from_source }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Build Intel macOS release binary
+        if: matrix.ort_from_source
+        env:
+          ORT_LIB_PATH: ${{ github.workspace }}/.ort-src/lib
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Smoke test CLI

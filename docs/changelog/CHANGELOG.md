@@ -2,12 +2,14 @@
 
 ### 模块：image-search（以图搜图）
 
-**变动类型：** 新增
+**变动类型：** 新增 / 修复
 
 **变动描述：**
 - 背景：需要用 GitHub 流水线产出 macOS、Windows、Linux 可执行包，方便不装 Rust 的机器直接运行。
-- 新增 `.github/workflows/release.yml`：在 `macos-15`、`macos-15-intel`、`windows-2022`、`ubuntu-22.04` 上编译 release 包，上传 artifact；打 `v*` 标签时发布到 GitHub Release。
+- 新增 `.github/workflows/release.yml`：在 `macos-15`、`macos-15-intel`、`windows-2022`、`ubuntu-24.04` 上编译 release 包，上传 artifact；打 `v*` 标签时发布到 GitHub Release。
 - 新增 `scripts/package.sh`，把可执行文件、README、LICENSE 和 `使用指南.md` 打进 `tar.gz` / `zip`。
+- Linux 包改在 Ubuntu 24.04 构建，避免 ONNX Runtime 预编译库依赖更新的 glibc / libstdc++ 符号。
+- Intel Mac 包改为先从源码编译 ONNX Runtime，再设置 `ORT_LIB_PATH` 链接，因为当前 `ort-sys` 不再提供 `x86_64-apple-darwin` 预编译库。
 - 模型与缩略图缓存改为跨平台主目录，Windows 在没有 `HOME` 时回退到 `USERPROFILE`。
 - 界面中文字体和「打开文件」补上 Windows / Linux 路径与系统命令。
 
